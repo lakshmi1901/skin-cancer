@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Skin Cancer Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f8f9fa; padding: 20px; }
+        form { max-width: 500px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, select { width: 100%; padding: 8px; margin: 8px 0; }
+        button { background: #007BFF; color: white; padding: 10px; border: none; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h2>Skin Cancer Detection</h2>
+    <form action="/predict_form" method="post">
+        <label>Age:</label>
+        <input type="number" name="Age" required>
+        
+        <label>Mole Count:</label>
+        <input type="number" name="Mole_Count" required>
+
+        <label>Diameter (mm):</label>
+        <input type="number" name="Diameter_mm" required>
+
+        <label>Family History:</label>
+        <select name="Family_History">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Itchiness:</label>
+        <select name="Itchiness">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Bleeding:</label>
+        <select name="Bleeding">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Asymmetry:</label>
+        <select name="Asymmetry">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Border Irregularity:</label>
+        <select name="Border_Irregularity">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Color Variation:</label>
+        <select name="Color_Variation">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Evolution:</label>
+        <select name="Evolution">
+            <option value="1">Yes</option>
+            <option value="0">No</option>
+        </select>
+
+        <label>Gender:</label>
+        <select name="Gender">
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+
+        <label>Skin Type:</label>
+        <select name="Skin_Type">
+            <option value="Combination">Combination</option>
+            <option value="Dry">Dry</option>
+            <option value="Normal">Normal</option>
+            <option value="Oily">Oily</option>
+            <option value="Sensitive">Sensitive</option>
+        </select>
+
+        <label>Sun Exposure:</label>
+        <select name="Sun_Exposure">
+            <option value="High">High</option>
+            <option value="Low">Low</option>
+            <option value="Moderate">Moderate</option>
+        </select>
+
+        <button type="submit">Predict</button>
+    </form>
+</body>
+</html>
