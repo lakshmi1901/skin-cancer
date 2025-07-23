@@ -2,5 +2,16 @@ services:
   - type: web
     name: skin-cancer-app
     env: python
+    plan: free
+    region: oregon   # or "frankfurt" if your users are in Europe
     buildCommand: "pip install -r requirements.txt"
     startCommand: "gunicorn app:app"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.0
+      - key: MODEL_PATH
+        value: model.pkl
+      - key: SCALER_PATH
+        value: scaler.pkl
+      - key: COLUMNS_PATH
+        value: columns.pkl
