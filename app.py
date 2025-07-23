@@ -1,61 +1,84 @@
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify
 import pandas as pd
 import numpy as np
-import joblib
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from imblearn.over_sampling import SMOTE
 
+# ----------------------
+# 1. TRAIN MODEL AT STARTUP
+# ----------------------
+df = pd.read_csv("skin_cancer_dataset.csv")
+
+# Convert Yes/No to 1/0
+yes_no_cols = ['Family_History', 'Itchiness', 'Bleeding', 'Asymmetry',
+               'Border_Irregularity', 'Color_Variation', 'Evolution']
+df[yes_no_cols] = df[yes_no_cols].replace({'Yes': 1, 'No': 0})
+
+# Drop missing rows
+df.dropna(inplace=True)
+
+# Encode categorical features
+cat_cols = ['Gender', 'Skin_Type', 'Sun_Exposure']
+df = pd.get_dummies(df, columns=cat_cols, drop_first=True)
+
+# Label encode target
+le = LabelEncoder()
+df['target'] = le.fit_transform(df['Skin_Cancer'])
+
+# Prepare features and target
+X = df.drop(['Skin_Cancer', 'target'], axis=1)
+y = df['target']
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# Handle imbalance
+smote = SMOTE(random_state=42)
+X_train_bal, y_train_bal = smote.fit_resample(X_train, y_train)
+
+# Standardize
+scaler = StandardScaler()
+X_train_bal = scaler.fit_transform(X_train_bal)
+X_test = scaler.transform(X_test)
+
+# Train model
+model = LogisticRegression(max_iter=500)
+model.fit(X_train_bal, y_train_bal)
+
+# Evaluate
+print(f"Model Accuracy: {accuracy_score(y_test, model.predict(X_test))*100:.2f}%")
+
+# Store columns for later reindexing
+X_columns = X.columns
+
+# ----------------------
+# 2. CREATE FLASK APP
+# ----------------------
 app = Flask(__name__)
-
-# Load model and scaler
-model = joblib.load("model.pkl")
-scaler = joblib.load("scaler.pkl")
-columns = joblib.load("columns.pkl")  # saved list of feature columns
 
 @app.route('/')
 def home():
-    return render_template('index.html')
+    return {"message": "Skin Cancer Detection API Running!"}
 
 @app.route('/predict', methods=['POST'])
-def predict_api():
-    data = request.get_json(force=True)
-    df = pd.DataFrame([data]).reindex(columns=columns, fill_value=0)
-    df_scaled = scaler.transform(df)
-    prediction = model.predict(df_scaled)[0]
-    return jsonify({"diagnosis": "Skin Cancer Detected" if prediction == 1 else "No Skin Cancer"})
+def predict():
+    try:
+        data = request.json  # Expecting JSON input
+        user_df = pd.DataFrame([data])
+        user_df = user_df.reindex(columns=X_columns, fill_value=0)
 
-@app.route('/predict_form', methods=['POST'])
-def predict_form():
-    # Extract form data
-    form_data = request.form.to_dict()
+        # Scale input
+        user_scaled = scaler.transform(user_df)
+        prediction = model.predict(user_scaled)[0]
 
-    # Convert Yes/No and categorical inputs to numeric columns
-    user_data = {
-        'Age': float(form_data['Age']),
-        'Mole_Count': float(form_data['Mole_Count']),
-        'Diameter_mm': float(form_data['Diameter_mm']),
-        'Family_History': int(form_data['Family_History']),
-        'Itchiness': int(form_data['Itchiness']),
-        'Bleeding': int(form_data['Bleeding']),
-        'Asymmetry': int(form_data['Asymmetry']),
-        'Border_Irregularity': int(form_data['Border_Irregularity']),
-        'Color_Variation': int(form_data['Color_Variation']),
-        'Evolution': int(form_data['Evolution']),
-        'Gender_Male': 1 if form_data['Gender'] == 'Male' else 0,
-        'Skin_Type_Combination': 1 if form_data['Skin_Type'] == 'Combination' else 0,
-        'Skin_Type_Dry': 1 if form_data['Skin_Type'] == 'Dry' else 0,
-        'Skin_Type_Normal': 1 if form_data['Skin_Type'] == 'Normal' else 0,
-        'Skin_Type_Oily': 1 if form_data['Skin_Type'] == 'Oily' else 0,
-        'Skin_Type_Sensitive': 1 if form_data['Skin_Type'] == 'Sensitive' else 0,
-        'Sun_Exposure_High': 1 if form_data['Sun_Exposure'] == 'High' else 0,
-        'Sun_Exposure_Low': 1 if form_data['Sun_Exposure'] == 'Low' else 0,
-        'Sun_Exposure_Moderate': 1 if form_data['Sun_Exposure'] == 'Moderate' else 0
-    }
+        result = "Skin Cancer Detected" if prediction == 1 else "No Skin Cancer"
+        return jsonify({"diagnosis": result})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
 
-    df = pd.DataFrame([user_data]).reindex(columns=columns, fill_value=0)
-    df_scaled = scaler.transform(df)
-    prediction = model.predict(df_scaled)[0]
-
-    result = "Skin Cancer Detected" if prediction == 1 else "No Skin Cancer"
-    return f"<h2>Prediction Result: {result}</h2>"
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     app.run(debug=True)
