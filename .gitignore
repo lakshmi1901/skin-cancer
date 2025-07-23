@@ -1,0 +1,36 @@
+# Ignore Python cache and compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore virtual environment folders
+env/
+.venv/
+venv/
+ENV/
+
+# Ignore Streamlit cache and configuration
+.streamlit/
+
+# Ignore IDE configuration
+.vscode/
+.idea/
+
+# Ignore Jupyter notebook checkpoints (if any)
+.ipynb_checkpoints/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore log files
+*.log
+
+# Ignore dataset files (if you don’t want to push them to GitHub)
+*.csv
+*.xlsx
+
+# Ignore build and distribution folders
+build/
+dist/
+*.egg-info/
