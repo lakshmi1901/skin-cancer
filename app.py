@@ -8,7 +8,7 @@ from sklearn.metrics import accuracy_score
 from imblearn.over_sampling import SMOTE
 
 # Load and clean dataset
-df = pd.read_csv("skin_cancer_dataset.csv")
+df = pd.read_csv("data/skin_cancer_dataset.csv")
 
 # Convert Yes/No to 1/0
 yes_no_cols = ['Family_History', 'Itchiness', 'Bleeding', 'Asymmetry',
