@@ -1,0 +1,9 @@
+Age,Gender,Skin_Type,Sun_Exposure,Family_History,Mole_Count,Itchiness,Bleeding,Asymmetry,Border_Irregularity,Color_Variation,Diameter_mm,Evolution,Skin_Cancer
+69,Male,Combination,Moderate,0,6,1,0,1,0,0,6.9,0,0
+32,Male,Combination,Moderate,0,3,1,0,0,1,0,2.79,1,0
+89,Female,Dry,Low,1,4,1,1,1,1,1,5.41,0,1
+78,Male,Dry,High,1,8,1,0,0,0,0,2.52,1,0
+38,Female,Normal,Low,0,1,0,1,1,0,0,4.09,0,0
+41,Male,Oily,Moderate,0,5,1,0,0,1,1,6.59,1,1
+20,Male,Normal,Low,0,9,0,1,0,1,0,5.29,1,0
+39,Male,Combination,High,0,5,1,1,1,1,0,4.75,1,1
