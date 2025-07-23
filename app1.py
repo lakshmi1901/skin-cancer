@@ -1,3 +1,4 @@
+from flask import Flask, request, jsonify
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import train_test_split
@@ -46,38 +47,23 @@ X_test = scaler.transform(X_test)
 model = LogisticRegression(max_iter=500)
 model.fit(X_train_bal, y_train_bal)
 
-# Evaluate
-y_pred = model.predict(X_test)
-print(f"\n✅ Accuracy: {accuracy_score(y_test, y_pred)*100:.2f}%")
+# Flask app
+app = Flask(__name__)
 
-# Get input from user
-def get_user_input():
-    user_data = {}
-    for col in ['Age', 'Mole_Count', 'Diameter_mm']:
-        user_data[col] = float(input(f"{col}: "))
+@app.route('/')
+def home():
+    return jsonify({"message": "Skin Cancer Detection API Running!"})
 
-    for col in yes_no_cols:
-        val = input(f"{col} (yes=1 / no=0): ").strip()
-        user_data[col] = int(val)
+@app.route('/predict', methods=['POST'])
+def predict():
+    data = request.json  # JSON input
+    user_df = pd.DataFrame([data])
+    user_df = user_df.reindex(columns=X.columns, fill_value=0)
+    user_scaled = scaler.transform(user_df)
+    prediction = model.predict(user_scaled)[0]
+    return jsonify({
+        "diagnosis": "Skin Cancer Detected." if prediction == 1 else "No Skin Cancer."
+    })
 
-    gender = input("Gender (Male/Female): ").strip().capitalize()
-    user_data['Gender_Male'] = 1 if gender == 'Male' else 0
-
-    skin = input("Skin_Type (Dry/Oily/Normal/Combination/Sensitive): ").strip().capitalize()
-    for t in ['Combination', 'Dry', 'Normal', 'Oily', 'Sensitive']:
-        user_data[f'Skin_Type_{t}'] = 1 if skin == t else 0
-
-    sun = input("Sun_Exposure (High/Low/Moderate): ").strip().capitalize()
-    for s in ['High', 'Low', 'Moderate']:
-        user_data[f'Sun_Exposure_{s}'] = 1 if sun == s else 0
-
-    return pd.DataFrame([user_data])
-
-# Predict
-user_df = get_user_input()
-user_df = user_df.reindex(columns=X.columns, fill_value=0)
-user_scaled = scaler.transform(user_df)
-prediction = model.predict(user_scaled)[0]
-
-# Output
-print("\n🩺 Diagnosis:", "Skin Cancer Detected." if prediction == 1 else "No Skin Cancer.")
+if __name__ == "__main__":
+    app.run(host='0.0.0.0', port=5000)
